@@ -25,8 +25,7 @@ func newServer() http.Handler {
 }
 
 func hello(w http.ResponseWriter, r *http.Request) {
-	name := r.URL.Query().Get("name")
-	name = strings.TrimSpace(name)
+	name := strings.TrimSpace(r.URL.Query().Get("name"))
 
 	if name == "" {
 		name = "world"
@@ -47,7 +46,9 @@ func healthz(w http.ResponseWriter, r *http.Request) {
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(v)
+	if err := json.NewEncoder(w).Encode(v); err != nil {
+		log.Fatalf("error encoding JSON: %v", err)
+	}
 }
 
 func writeError(w http.ResponseWriter, status int, msg string) {
