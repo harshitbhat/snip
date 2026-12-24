@@ -33,8 +33,8 @@ func newServer() http.Handler {
 	mux.HandleFunc("GET /healthz", healthz)
 	mux.HandleFunc("POST /api/links", s.createLink)
 	mux.HandleFunc("GET /{code}", s.redirect)
-	mux.HandleFunc("GET /api/links/{code}", s.getURL)
-	mux.HandleFunc("GET /api/links", s.getAllLinks)
+	mux.HandleFunc("GET /api/links/{code}", s.getLink)
+	mux.HandleFunc("GET /api/links", s.listLinks)
 	mux.HandleFunc("DELETE /api/links/{code}", s.deleteLink)
 	return mux
 }
@@ -76,7 +76,7 @@ func (s *server) redirect(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, link.URL, http.StatusFound)
 }
 
-func (s *server) getURL(w http.ResponseWriter, r *http.Request) {
+func (s *server) getLink(w http.ResponseWriter, r *http.Request) {
 	code := r.PathValue("code")
 
 	link, ok := s.links[code]
@@ -88,7 +88,7 @@ func (s *server) getURL(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, toResponse(link))
 }
 
-func (s *server) getAllLinks(w http.ResponseWriter, r *http.Request) {
+func (s *server) listLinks(w http.ResponseWriter, r *http.Request) {
 	list := make([]linkResponse, 0, len(s.links))
 
 	for _, link := range s.links {
