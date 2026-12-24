@@ -74,7 +74,6 @@ func (s *server) redirect(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Redirect(w, r, link.URL, http.StatusFound)
-	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *server) getURL(w http.ResponseWriter, r *http.Request) {
@@ -90,13 +89,13 @@ func (s *server) getURL(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) getAllLinks(w http.ResponseWriter, r *http.Request) {
-	list := make([]Link, 0, len(s.links))
+	list := make([]linkResponse, 0, len(s.links))
 
 	for _, link := range s.links {
-		list = append(list, link)
+		list = append(list, toResponse(link))
 	}
 
-	slices.SortFunc(list, func(a, b Link) int {
+	slices.SortFunc(list, func(a, b linkResponse) int {
 		return b.CreatedAt.Compare(a.CreatedAt)
 	})
 
@@ -138,7 +137,7 @@ func (s *server) createLink(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, toResponse(l))
 }
 
-const alphabet = "ABCDEFGHIJKLMNOPQESTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
 func newCode() string {
 	b := make([]byte, 7)
